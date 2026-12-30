@@ -25,6 +25,7 @@ class PricingCalculatorTest {
         "100, 1, vip, SAVE10, 80.00",
         "100, 11, wholesale, SAVE20PERCENT, 710.60",
         "1000, 1, , , 1000.00",
+        "1000.001, 1, , , 980.00",
         "1000.01, 1, , , 980.01",
         "1010, 1, , SAVE10, 1000.00",
         "1200, 1, vip, SAVE10, 1048.60",
@@ -46,6 +47,16 @@ class PricingCalculatorTest {
         List<LineItem> items = List.of(new LineItem(BigDecimal.TEN, 11), new LineItem(BigDecimal.TEN, 10));
 
         assertThat(calculator.calculateOrderTotal(items, null, null)).isEqualTo(new BigDecimal("204.50"));
+    }
+
+    @Test
+    void appliesFixedCouponOnceBeforeCheckingTheCombinedOrderTotal() {
+        var first = new LineItem(new BigDecimal("600.00"), 1);
+        var second = new LineItem(new BigDecimal("200.00"), 3);
+
+        BigDecimal total = calculator.calculateOrderTotal(List.of(first, second), "vip", "SAVE10");
+
+        assertThat(total).isEqualTo(new BigDecimal("1048.60"));
     }
 
     @Test
